@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginDiv = document.getElementById('login');
     const dashboardDiv = document.getElementById('dashboard');
     const loginBtn = document.getElementById('loginBtn');
-    const saveBtn = document.getElementById('saveBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const yearSelect = document.getElementById('yearSelect');
     const monthSelect = document.getElementById('monthSelect');
@@ -92,25 +91,35 @@ document.addEventListener('DOMContentLoaded', () => {
         loginDiv.style.display = 'block';
     });
 
-    yearSelect.addEventListener('change', loadMonthData);
-    monthSelect.addEventListener('change', loadMonthData);
-    saveBtn.addEventListener('click', saveData);
+    yearSelect.addEventListener('change', () => {
+        localStorage.setItem('selectedYear', yearSelect.value);
+        loadMonthData();
+    });
+    monthSelect.addEventListener('change', () => {
+        localStorage.setItem('selectedMonth', monthSelect.value);
+        loadMonthData();
+    });
 
     async function showDashboard() {
         loginDiv.style.display = 'none';
         dashboardDiv.style.display = 'block';
         const role = localStorage.getItem('userRole') || 'admin';
         setAccessState(role);
-        // Set default year and month to current
         const now = new Date();
         const currentYear = now.getFullYear();
         const currentMonth = now.toLocaleString('default', { month: 'long' });
-        yearSelect.value = currentYear;
-        monthSelect.value = currentMonth;
+
+        const savedYear = localStorage.getItem('selectedYear');
+        const savedMonth = localStorage.getItem('selectedMonth');
+        const defaultYear = Math.max(currentYear, 2026);
+
+        yearSelect.value = (savedYear && parseInt(savedYear, 10) >= defaultYear) ? savedYear : defaultYear;
+        monthSelect.value = savedMonth || currentMonth;
         await loadMonthData(role);
     }
 
     async function loadMonthData(role) {
+        role = role || localStorage.getItem('userRole') || 'admin';
         const year = yearSelect.value;
         const month = monthSelect.value;
         const key = `${year}-${month}`;
@@ -172,18 +181,19 @@ document.addEventListener('DOMContentLoaded', () => {
             let data = docSnap.data();
             data[key][member] = e.target.checked;
             await setDoc(docRef, data);
+
+            const row = e.target.closest('.member');
+            if (row) {
+                row.className = `member ${e.target.checked ? 'paid' : 'unpaid'}`;
+                const statusText = row.querySelector('.status-text');
+                if (statusText) {
+                    statusText.textContent = e.target.checked ? 'Paid' : 'Unpaid';
+                }
+            }
+
             updateSummary(data[key]);
         }
     });
-
-    async function saveData() {
-        const role = localStorage.getItem('userRole') || 'admin';
-        if (role === 'viewer') {
-            showToast('You have read-only access and cannot save changes.', 'error');
-            return;
-        }
-        showToast('Data saved!');
-    }
 
     function setAccessState(role) {
         if (role === 'viewer') {

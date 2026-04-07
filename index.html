@@ -36,46 +36,7 @@
                         <h2>Rent Collection Dashboard</h2>
                         <p class="subtitle" id="dashboardMessage">Select a month and update paid members.</p>
                     </div>
-                    <button id="logoutBtn" class="secondary-button">Logout</button>
                 </div>
-
-                <div class="field-group">
-                    <label for="yearSelect">Year</label>
-                    <select id="yearSelect">
-                        <option value="2024">2024</option>
-                        <option value="2025">2025</option>
-                        <option value="2026">2026</option>
-                        <option value="2027">2027</option>
-                        <option value="2028">2028</option>
-                        <option value="2029">2029</option>
-                        <option value="2030">2030</option>
-                        <option value="2031">2031</option>
-                        <option value="2032">2032</option>
-                        <option value="2033">2033</option>
-                        <option value="2034">2034</option>
-                        <option value="2035">2035</option>
-                    </select>
-                </div>
-
-                <div class="field-group">
-                    <label for="monthSelect">Month</label>
-                    <select id="monthSelect">
-                        <option value="January">January</option>
-                        <option value="February">February</option>
-                        <option value="March">March</option>
-                        <option value="April">April</option>
-                        <option value="May">May</option>
-                        <option value="June">June</option>
-                        <option value="July">July</option>
-                        <option value="August">August</option>
-                        <option value="September">September</option>
-                        <option value="October">October</option>
-                        <option value="November">November</option>
-                        <option value="December">December</option>
-                    </select>
-                </div>
-
-                <div id="membersList"></div>
 
                 <div id="summary" class="summary-card">
                     <div id="periodInfo"></div>
@@ -93,7 +54,46 @@
                     </div>
                 </div>
 
-                <button id="saveBtn" class="primary-button full-width">Save Changes</button>
+                <div class="dashboard-filters">
+                    <div class="field-group">
+                        <label for="yearSelect">Year</label>
+                        <select id="yearSelect">
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                            <option value="2029">2029</option>
+                            <option value="2030">2030</option>
+                            <option value="2031">2031</option>
+                            <option value="2032">2032</option>
+                            <option value="2033">2033</option>
+                            <option value="2034">2034</option>
+                            <option value="2035">2035</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="monthSelect">Month</label>
+                        <select id="monthSelect">
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September">September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+                </div>
+
+                <div id="membersList"></div>
+
+                <button id="logoutBtn" class="secondary-button full-width">Logout</button>
             </div>
         </main>
     </div>
