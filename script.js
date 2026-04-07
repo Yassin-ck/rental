@@ -112,8 +112,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const savedYear = localStorage.getItem('selectedYear');
         const savedMonth = localStorage.getItem('selectedMonth');
 
-        yearSelect.value = (savedYear && parseInt(savedYear, 10) >= 2026) ? savedYear : '2026';
-        monthSelect.value = savedMonth || currentMonth;
+        yearSelect.value = currentYear;
+        monthSelect.value = currentMonth;
         await loadMonthData(role);
     }
 
@@ -123,38 +123,57 @@ document.addEventListener('DOMContentLoaded', () => {
         const month = monthSelect.value;
         const key = `${year}-${month}`;
         const docRef = doc(db, 'rentData', 'data');
-        const docSnap = await getDoc(docRef);
-        let data = {};
-        if (docSnap.exists()) {
-            data = docSnap.data();
-        } else {
-            // Initialize if not exists
-            data = {};
-        }
-        if (!data[key]) {
-            data[key] = {};
+
+        try {
+            const docSnap = await getDoc(docRef);
+            let data = {};
+            if (docSnap.exists()) {
+                data = docSnap.data();
+            }
+
+            if (!data[key]) {
+                data[key] = {};
+                members.forEach(member => {
+                    data[key][member] = false;
+                });
+                await setDoc(docRef, data);
+            }
+
+            membersList.innerHTML = '';
             members.forEach(member => {
-                data[key][member] = false;
+                const isPaid = data[key][member] || false;
+                const div = document.createElement('div');
+                div.className = `member ${isPaid ? 'paid' : 'unpaid'}`;
+                div.innerHTML = `
+                    <span class="member-name">${member}</span>
+                    <div class="status">
+                        <span class="status-text">${isPaid ? 'Paid' : 'Unpaid'}</span>
+                        <input type="checkbox" ${isPaid ? 'checked' : ''} data-member="${member}" ${role === 'viewer' ? 'disabled' : ''}>
+                    </div>
+                `;
+                membersList.appendChild(div);
             });
-            await setDoc(docRef, data);
+
+            updateSummary(data[key]);
+        } catch (error) {
+            console.error('Error loading month data:', error);
+            showToast('Error loading data. Please check your connection.', 'error');
+            // Fallback: show members with default unpaid status
+            membersList.innerHTML = '';
+            members.forEach(member => {
+                const div = document.createElement('div');
+                div.className = 'member unpaid';
+                div.innerHTML = `
+                    <span class="member-name">${member}</span>
+                    <div class="status">
+                        <span class="status-text">Unpaid</span>
+                        <input type="checkbox" data-member="${member}" ${role === 'viewer' ? 'disabled' : ''}>
+                    </div>
+                `;
+                membersList.appendChild(div);
+            });
+            updateSummary({});
         }
-
-        membersList.innerHTML = '';
-        members.forEach(member => {
-            const isPaid = data[key][member];
-            const div = document.createElement('div');
-            div.className = `member ${isPaid ? 'paid' : 'unpaid'}`;
-            div.innerHTML = `
-                <span class="member-name">${member}</span>
-                <div class="status">
-                    <span class="status-text">${isPaid ? 'Paid' : 'Unpaid'}</span>
-                    <input type="checkbox" ${isPaid ? 'checked' : ''} data-member="${member}" ${role === 'viewer' ? 'disabled' : ''}>
-                </div>
-            `;
-            membersList.appendChild(div);
-        });
-
-        updateSummary(data[key]);
     }
 
     function updateSummary(monthData) {
@@ -176,36 +195,44 @@ document.addEventListener('DOMContentLoaded', () => {
             const month = monthSelect.value;
             const key = `${year}-${month}`;
             const docRef = doc(db, 'rentData', 'data');
-            const docSnap = await getDoc(docRef);
-            let data = docSnap.data();
-            data[key][member] = e.target.checked;
-            await setDoc(docRef, data);
 
-            const row = e.target.closest('.member');
-            if (row) {
-                row.className = `member ${e.target.checked ? 'paid' : 'unpaid'}`;
-                const statusText = row.querySelector('.status-text');
-                if (statusText) {
-                    statusText.textContent = e.target.checked ? 'Paid' : 'Unpaid';
+            try {
+                const docSnap = await getDoc(docRef);
+                let data = docSnap.data();
+                data[key][member] = e.target.checked;
+                await setDoc(docRef, data);
+
+                const row = e.target.closest('.member');
+                if (row) {
+                    row.className = `member ${e.target.checked ? 'paid' : 'unpaid'}`;
+                    const statusText = row.querySelector('.status-text');
+                    if (statusText) {
+                        statusText.textContent = e.target.checked ? 'Paid' : 'Unpaid';
+                    }
                 }
-            }
 
-            updateSummary(data[key]);
+                updateSummary(data[key]);
+            } catch (error) {
+                console.error('Error saving data:', error);
+                showToast('Error saving data. Please check your connection.', 'error');
+                // Revert the checkbox
+                e.target.checked = !e.target.checked;
+            }
         }
     });
 
     function setAccessState(role) {
         if (role === 'viewer') {
             dashboardMessage.textContent = 'Read-only view: you can see who paid, but cannot edit payment status.';
-            saveBtn.disabled = true;
-            saveBtn.classList.add('disabled-button');
-            saveBtn.textContent = 'View Only';
+            // saveBtn.disabled = true;
+            // saveBtn.classList.add('disabled-button');
+            // saveBtn.textContent = 'View Only';
             monthSelect.disabled = false;
         } else {
             dashboardMessage.textContent = 'Select a month and update paid members.';
-            saveBtn.disabled = false;
-            saveBtn.classList.remove('disabled-button');
-            saveBtn.textContent = 'Save Changes';
+            // saveBtn.disabled = false;
+            // saveBtn.classList.remove('disabled-button');
+        //  saveBtn.textContent = 'Save Changes';
             monthSelect.disabled = false;
         }
     }
