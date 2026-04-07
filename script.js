@@ -111,9 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const savedYear = localStorage.getItem('selectedYear');
         const savedMonth = localStorage.getItem('selectedMonth');
-        const defaultYear = Math.max(currentYear, 2026);
 
-        yearSelect.value = (savedYear && parseInt(savedYear, 10) >= defaultYear) ? savedYear : defaultYear;
+        yearSelect.value = (savedYear && parseInt(savedYear, 10) >= 2026) ? savedYear : '2026';
         monthSelect.value = savedMonth || currentMonth;
         await loadMonthData(role);
     }
