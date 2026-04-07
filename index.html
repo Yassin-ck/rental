@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Rent Collection</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script type="module" src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js"></script>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo">🏠</div>
+                <div>
+                    <h1>Club Rent Collection</h1>
+                    <p>Track member payments and totals with a clean dashboard.</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <div id="toast" class="toast" style="display: none;"></div>
+            <div id="login" class="card">
+                <h2>Login</h2>
+                <p class="subtitle">Admin can edit. Viewer can only read.</p>
+                <p class="login-hint">Admin: admin / legends · Viewer: legends / legends</p>
+                <input type="text" id="username" placeholder="Username">
+                <input type="password" id="password" placeholder="Password">
+                <button id="loginBtn" class="primary-button">Login</button>
+            </div>
+
+            <div id="dashboard" class="card" style="display: none;">
+                <div class="dashboard-top">
+                    <div>
+                        <h2>Rent Collection Dashboard</h2>
+                        <p class="subtitle" id="dashboardMessage">Select a month and update paid members.</p>
+                    </div>
+                    <button id="logoutBtn" class="secondary-button">Logout</button>
+                </div>
+
+                <div class="field-group">
+                    <label for="yearSelect">Year</label>
+                    <select id="yearSelect">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                        <option value="2029">2029</option>
+                        <option value="2030">2030</option>
+                        <option value="2031">2031</option>
+                        <option value="2032">2032</option>
+                        <option value="2033">2033</option>
+                        <option value="2034">2034</option>
+                        <option value="2035">2035</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="monthSelect">Month</label>
+                    <select id="monthSelect">
+                        <option value="January">January</option>
+                        <option value="February">February</option>
+                        <option value="March">March</option>
+                        <option value="April">April</option>
+                        <option value="May">May</option>
+                        <option value="June">June</option>
+                        <option value="July">July</option>
+                        <option value="August">August</option>
+                        <option value="September">September</option>
+                        <option value="October">October</option>
+                        <option value="November">November</option>
+                        <option value="December">December</option>
+                    </select>
+                </div>
+
+                <div id="membersList"></div>
+
+                <div id="summary" class="summary-card">
+                    <div id="periodInfo"></div>
+                    <div>
+                        <span>Total Needed</span>
+                        <strong>$<span id="totalNeeded"></span></strong>
+                    </div>
+                    <div>
+                        <span>People Paid</span>
+                        <strong><span id="peoplePaid"></span></strong>
+                    </div>
+                    <div>
+                        <span>Collected</span>
+                        <strong>$<span id="collected"></span></strong>
+                    </div>
+                </div>
+
+                <button id="saveBtn" class="primary-button full-width">Save Changes</button>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
